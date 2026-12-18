@@ -34,6 +34,8 @@ if($LASTEXITCODE){throw 'Bounds compilation failed'}
 & $csc /nologo /target:exe /platform:x64 /optimize+ /unsafe "/out:$kit\capture-host.exe" "$local\recording\CaptureHost.cs"
 if($LASTEXITCODE){throw 'Capture host compilation failed'}
 Copy-Item -LiteralPath $FFmpeg -Destination "$kit\ffmpeg.exe"
+Copy-Item -LiteralPath "$PSScriptRoot\LICENSE" -Destination "$kit\FFmpeg-LICENSE.txt"
+Copy-Item -LiteralPath "$PSScriptRoot\NOTICE.md" -Destination "$runtime\NOTICE.md"
 & $node "$PSScriptRoot\scripts\assemble.cjs" $res $work
 if($LASTEXITCODE){throw 'Failed to assemble application'}
 Write-Output "Built $runtime\slay the paste.exe"

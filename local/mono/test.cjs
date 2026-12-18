@@ -16,7 +16,7 @@ app.whenReady().then(()=>{
  const decl=cut("let compactTray = null;","const fallbackIcon = ");
  const setting=cut('mainOn("reloadMainFromSetting",','mainOn("getDefaultSetting",');
  assert.ok(!setting.includes("浏览器打开")&&!setting.includes('popUpContextMenu'));
- const init=new Function("electron","store","require","createSettingWindow","sendCaptureEvent",decl+refresh+'\n'+launch+'\nreturn setTray;');
+ const init=new Function("electron","store","require","createSettingWindow","sendCaptureEvent","stpKey",decl+refresh+'\n'+launch+'\nreturn setTray;');
  const mockRequire=require("node:module").createRequire(path.join(dir,'main.js'));
  let count=0,tray,opened=[],calls=[],menu;
  class Shell extends EventEmitter{
@@ -30,7 +30,7 @@ app.whenReady().then(()=>{
  const store={get:k=>prefs[k]};
  const nativeTheme={shouldUseDarkColorsForSystemIntegratedUI:true,shouldUseDarkColors:true};
  const e={nativeImage,Menu,Tray:Shell,nativeTheme,app:{getName:()=>"eSearch",relaunch:()=>calls.push("relaunch"),exit:()=>calls.push("exit"),quit:()=>calls.push("quit")}};
- const start=()=>init(e,store,mockRequire,()=>calls.push("settings"),(data,kind)=>{assert.equal(data,undefined);calls.push(kind);});
+ const start=()=>init(e,store,mockRequire,()=>calls.push("settings"),(data,kind)=>{assert.equal(data,undefined);calls.push(kind);},{open:()=>calls.push("api-key")});
  const update=start();
  const monochrome=(img,expected)=>{
    assert.ok(img&&!img.isEmpty(),'native image unavailable');
@@ -42,7 +42,7 @@ app.whenReady().then(()=>{
  };
  const contents=()=>{
    const items=menu.items.filter(x=>x.type!=='separator');
-   assert.deepEqual(items.map(x=>x.label),["截图并复制","截图并保存到图片","设置","重启","退出"]);
+   assert.deepEqual(items.map(x=>x.label),["截图并复制","截图并保存到图片","DeepSeek API 密钥…","设置","重启","退出"]);
    assert.equal(items[0].accelerator,"Alt+S");assert.equal(items[1].accelerator,"Alt+C");
    for(const item of items.slice(0,2))assert.equal(item.registerAccelerator,false);
    for(const item of items)monochrome(item.icon,nativeTheme.shouldUseDarkColors?255:0);
@@ -52,8 +52,8 @@ app.whenReady().then(()=>{
  tray.emit("right-click");assert.equal(opened.length,1);
  const items=contents();
  items.forEach(item=>item.click(item));
- assert.deepEqual(calls,["copy","copy","save","settings","relaunch","exit","quit"]);
- log('PASS left click, right click, five native menu actions, hotkey hints without registration');
+ assert.deepEqual(calls,["copy","copy","save","api-key","settings","relaunch","quit","quit"]);
+ log('PASS left click, right click, six native menu actions, hotkey hints without registration');
  for(const dark of [false,true,false]){
    nativeTheme.shouldUseDarkColorsForSystemIntegratedUI=dark;
    nativeTheme.shouldUseDarkColors=!dark;

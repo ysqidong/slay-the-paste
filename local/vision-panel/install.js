@@ -29,7 +29,7 @@ function install(electron,capture,options={}){
    const ctrl=new AbortController();
    s.active=ctrl;s.phase="waiting";paint(s);
    try{
-     const result=await ask(mode,s.image,{...options.api,signal:ctrl.signal,change:value=>{
+     const result=await ask(mode,s.image,{...options.api,...(options.getKey?{key:options.getKey()}:{}),signal:ctrl.signal,change:value=>{
        if(current!==s||s.active!==ctrl||ctrl.signal.aborted)return;
        s.text=value;s.phase="streaming";
        if(!s.timer)s.timer=setTimeout(()=>paint(s),65);
@@ -39,6 +39,10 @@ function install(electron,capture,options={}){
    }catch(err){
      if(current!==s||s.active!==ctrl)return;
      s.phase="error";s.error=describe(err);
+     if(err.visionCode==="key"||err.visionCode===401){
+       s.error=err.visionCode==="key"?"请在托盘菜单设置 DeepSeek API 密钥，保存后点击重试。":"密钥无效，请在托盘菜单更新 DeepSeek API 密钥后重试。";
+       if(options.configure)options.configure(capture());
+     }
    }finally{if(s.active===ctrl){s.active=null;paint(s);}}
  }
  ipcMain.handle("es-vision:open",(ev,mode,bytes,id)=>{

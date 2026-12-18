@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+<title>DeepSeek API 密钥</title>
+<link rel="stylesheet" href="./settings.css">
+<script defer src="./settings.js"></script>
+</head>
+<body>
+<header>
+ <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18a8 8 0 1 0-4-4L4 24v4h5v-4h4v-2z"/><circle cx="22" cy="10" r="1.6"/></svg>
+ <h1>识字与翻译</h1><span id="state"></span>
+</header>
+<p>使用这两项功能时，选区图片会发送给 DeepSeek，费用由你的 API 账户承担。普通截图无需密钥。</p>
+<label for="key">DeepSeek API 密钥</label>
+<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 API 密钥" maxlength="512" autofocus>
+<p id="note" role="status" aria-live="polite"></p>
+<footer>
+ <button id="clear" hidden>清除密钥</button>
+ <button id="cancel">关闭</button>
+ <button id="save" disabled>保存</button>
+</footer>
+</body>
+</html>

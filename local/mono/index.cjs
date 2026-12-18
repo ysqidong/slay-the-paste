@@ -2,7 +2,7 @@
 const path=require("node:path");
 const artwork=require("./menu.json");
 
-module.exports=function createTray(e,store,capture,settings){
+module.exports=function createTray(e,store,capture,settings,openKey){
   const {nativeImage,nativeTheme,app}=e;
   const icons=new Map();
   function trayIcon(color){
@@ -49,6 +49,7 @@ module.exports=function createTray(e,store,capture,settings){
       command("copy","截图并复制",()=>capture(undefined,"copy"),copy),
       command("save","截图并保存到图片",()=>capture(undefined,"save"),save),
       {type:"separator"},
+      ...(openKey?[{...command("settings","DeepSeek API 密钥…",()=>openKey()),id:"api-key"}]:[]),
       command("settings","设置",()=>settings()),
       {type:"separator"},
       command("restart","重启",()=>{app.relaunch();app.exit(0);}),

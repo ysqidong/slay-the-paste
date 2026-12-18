@@ -2,6 +2,18 @@
 
 一款面向 Windows x64 的截图、标注与录屏工具，基于 [eSearch 15.8.0](https://github.com/xushengfeng/eSearch/tree/15.8.0) 定制。截图时可以用 Shift 选中窗口、控件或卡片，松开后继续标注。识字和翻译结果显示在选区旁边。
 
+## 下载与安装
+
+[下载 Windows x64 安装程序](https://github.com/ysqidong/slay-the-paste/releases/download/v1.0.0/Slay-the-Paste-1.0.0-win-x64-Setup.exe) · [版本说明和校验值](https://github.com/ysqidong/slay-the-paste/releases/tag/v1.0.0)
+
+安装后在系统托盘找到 Slay the Paste，按 Alt + S 开始截图。请先退出占用同名快捷键的其他截图软件或旧版本。安装程序未做代码签名，可对照发布页的 SHA-256 核对文件。
+
+### 填写自己的 DeepSeek API 密钥
+
+1. 右键单击托盘图标，选择「DeepSeek API 密钥」。首次使用识字或翻译时，如果还没有设置密钥，也会打开此窗口。
+2. 粘贴自己的密钥，点击「保存」。密钥随即生效。若已有截图选区，关闭设置窗口后点「重试」即可。
+3. 更换密钥时直接保存新值。要移除密钥，点击「清除密钥」并确认。设置窗口不会显示已保存的密钥。
+
 ## 日常操作
 
 | 操作 | 效果 |
@@ -21,8 +33,9 @@
 - 公开版默认使用 `%APPDATA%\slay the paste`，首次启动会创建自己的配置。已安装的 eSearch 配置和历史不会自动迁移。
 - Alt + S 不另存普通 PNG。两种模式复制成功的成图都会进入本机加密历史，合计最多 100 张。历史可以单张删除或清空。清空历史不会删除单独保存的图片。
 - 识字和翻译是可选的联网功能。点击时会将选区图片发给 DeepSeek。请先检查选区内是否有敏感信息。模型需要支持图像输入，服务可用性与费用取决于账号和接口。
-- 如需启用，在 Windows 的「编辑账户的环境变量」中添加用户变量 `DEEPSEEK_API_KEY`，再退出并重新启动程序。密钥由使用者自行提供，请勿提交到仓库或发到 Issue 中。普通截图无需密钥。
-- 区域和窗口录屏默认采集系统声音，麦克风默认关闭。详见 [Shift 的处理范围](local/bars/README.md)。
+- 手动保存的密钥经 Electron safeStorage 加密，写入当前用户配置目录中的 `deepseek-key.bin`。同一 Windows 账户下运行的程序可能访问这些数据。未手动设置时会读取 `DEEPSEEK_API_KEY`，清除已保存的密钥不会删除系统环境变量。卸载会保留个人配置和历史，如需移除请在卸载前清除。
+- 区域和窗口录屏默认采集系统声音，麦克风默认关闭。
+- [Shift 的处理范围](local/bars/README.md)仅限截图选区阶段。
 
 ## 从源码构建
 
@@ -54,6 +67,8 @@ $tools = @{
 
 重新构建时通过 `-OutDir` 指定新的空路径。启动时请保留整个 `win-x64` 文件夹。若需要和本机其他截图软件同时使用，请先检查快捷键冲突。
 
+生成与本次发布相同布局的安装包可使用 `scripts/package.ps1`。它接收 `-Build` 构建目录、`-MakeNSIS` 指向 [NSIS 3.0.4.1](https://github.com/electron-userland/electron-builder-binaries/releases/tag/nsis-3.0.4.1) 的 makensis.exe、`-RcEdit` 指向 [rcedit-x64 2.0.0](https://github.com/electron/rcedit/releases/tag/v2.0.0) 和 `-FFmpegNotes` 指向 FFmpeg 发行包中的 README.txt。发布脚本锁定了本版的 FFmpeg 和 rcedit 文件哈希。
+
 ## 测试与源码
 
 以下测试无需联网或使用真实 API 密钥。
@@ -61,6 +76,7 @@ $tools = @{
 ```powershell
 node local/bars/guard.test.cjs
 node local/bars/shapes.test.cjs
+node local/key.test.cjs
 node local/deepseek/api-test.cjs
 node local/recording/contract.test.cjs
 ```
@@ -71,4 +87,4 @@ node local/recording/contract.test.cjs
 
 ## 许可证
 
-本项目基于 xushengfeng 和其他贡献者开发的 eSearch，沿用 [GNU GPL v3](LICENSE)。2026 年 12 月的定制改动涵盖应用标识、截图交互、历史记录、识字翻译、长截图和录屏。保留上游的[许可证](source/LICENSE)与[项目说明](source/README.md)。FFmpeg 和 NVIDIA App 由使用者另行提供。
+本项目基于 xushengfeng 和其他贡献者开发的 eSearch，沿用 [GNU GPL v3](LICENSE)。2026 年 12 月的定制改动涵盖应用标识、截图交互、历史记录、识字翻译、长截图和录屏。保留上游的[许可证](source/LICENSE)与[项目说明](source/README.md)。安装包附带 FFmpeg，相关来源与许可见 [NOTICE.md](NOTICE.md)。NVIDIA App 由使用者另行安装。

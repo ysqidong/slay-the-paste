@@ -59,6 +59,11 @@ replace('key: "Alt+V"','key: ""');
 replace('    copy: "",\n    save: "",\n    screens: "",','    copy: "Alt+S",\n    save: "Alt+C",\n    screens: "",');
 for(const key of ["图像识别","识别窗口","检查更新"])replace(key+": true",key+": false");
 for(const key of ["快速保存","保存并复制"])replace(key+": false",key+": true");
+copy(path.join(local,"key"),path.join(main,"key"));
+replace('require("./snip-vision.cjs").install(electron,()=>clipWindow);',
+ 'const stpKey=require("./key/index.cjs").install(electron);\nrequire("./snip-vision.cjs").install(electron,()=>clipWindow,{getKey:stpKey.read,configure:stpKey.open});');
+replace('require("./mono-tray/index.cjs")(electron,store,sendCaptureEvent,createSettingWindow)',
+ 'require("./mono-tray/index.cjs")(electron,store,sendCaptureEvent,createSettingWindow,()=>stpKey.open())');
 fs.writeFileSync(path.join(main,"main.js"),code);
 for(const file of [path.join(main,"main.js"),path.join(assets,clip),path.join(assets,screen)]){
  execFileSync(process.execPath,["--check",file],{stdio:"inherit"});
