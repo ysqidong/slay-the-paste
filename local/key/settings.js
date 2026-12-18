@@ -45,4 +45,3 @@ document.addEventListener("keydown",e=>{
  if(e.key==="Escape")window.close();
  if(e.key==="Enter"&&e.target===input&&!e.isComposing)update("save");
 });
-update("status");

@@ -5,7 +5,7 @@ const brand="slay the paste",name="slay-the-paste",aid="SlayThePaste.Desktop";
 const read=f=>fs.readFileSync(path.join(src,f),"utf8");
 const write=(f,text)=>fs.writeFileSync(path.join(dest,f),text);
 const once=(s,a,b)=>{assert.equal(s.split(a).length,2,a);return s.replace(a,()=>b);};
-const main="out/main/main.js",renderer="out/renderer/assets/",notify="out/main/rec-kit/install.cjs";
+const main="out/main/main.js",renderer="out/renderer/assets/";
 const pkg=JSON.parse(read("package.json"));
 assert.equal(pkg.version,"15.8.0");
 write("package.json",JSON.stringify({...pkg,name,productName:brand,description:"截图、标注与录屏"},null,2)+"\n");
@@ -36,9 +36,6 @@ m=m.replaceAll('title:"eSearch','title:"'+brand)
  .replace('`eSearch-$','`slay the paste-$');
 m=once(m,"electron.app.setLoginItemSettings({ openAtLogin: arg1 });",'electron.app.setLoginItemSettings({openAtLogin:arg1,name:"SlayThePaste.Desktop"});');
 write(main,m);
-const n=once(read(notify),'new e.Notification({title:"eSearch 录屏",body,silent:true})',
- 'new e.Notification({title:"slay the paste 录屏",body,silent:true,icon:path.join(__dirname,"../../../assets/logo/128x128.png")})');
-write(notify,n);
 for(const [file,from,to] of [
  ["out/main/snip-vision.cjs","重启 eSearch","重启 "+brand],
  ["out/main/snip-viewer.html","eSearch · DeepSeek",brand+" · DeepSeek"],
@@ -48,14 +45,7 @@ for(const [file,from,to] of [
 ]){
  const s=read(file);assert.ok(s.includes(from),from);write(file,s.replaceAll(from,to));
 }
-const editor=renderer+"editor-CimyB9Xa.js";
-write(editor,read(editor).replace('"eSearch.csv"','"slay the paste.csv"').replace('"eSearch.png"','"slay the paste.png"'));
-const settings=renderer+"setting-BuMR4zYv.js";
-write(settings,once(read(settings),"const nameEl = M(packageJson.name, true)",'const nameEl = M("slay the paste", true)'));
 const matches=[...m.matchAll(/new electron\.Notification\(\{([\s\S]*?)\}\)/g)];
-assert.ok(matches.length>=9&&matches.every(match=>match[1].includes("icon: notifyIcon")));
-assert.ok(!n.includes("eSearch 录屏"));
-assert.ok(n.includes("../../../assets/logo/128x128.png")&&fs.existsSync(path.resolve(path.dirname(path.join(dest,notify)),"../../../assets/logo/128x128.png")));
-assert.ok(m.includes(aid)&&m.includes("rec-kit/install.cjs"));
-console.log("PASS",matches.length+1,"notifications, shared icon, title, profile and recorder");
-
+assert.ok(matches.length>=7&&matches.every(match=>match[1].includes("icon: notifyIcon")));
+assert.ok(m.includes(aid));
+console.log("PASS branding and notifications");

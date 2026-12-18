@@ -1,25 +1,59 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
+<html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
-<title>DeepSeek API 密钥</title>
+<title>Slay the Paste · 设置</title>
 <link rel="stylesheet" href="./settings.css">
 <script defer src="./settings.js"></script>
-</head>
-<body>
-<header>
- <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18a8 8 0 1 0-4-4L4 24v4h5v-4h4v-2z"/><circle cx="22" cy="10" r="1.6"/></svg>
- <h1>识字与翻译</h1><span id="state"></span>
-</header>
-<p>使用这两项功能时，选区图片会发送给 DeepSeek，费用由你的 API 账户承担。普通截图无需密钥。</p>
-<label for="key">DeepSeek API 密钥</label>
-<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 API 密钥" maxlength="512" autofocus>
-<p id="note" role="status" aria-live="polite"></p>
-<footer>
- <button id="clear" hidden>清除密钥</button>
- <button id="cancel">关闭</button>
- <button id="save" disabled>保存</button>
-</footer>
-</body>
-</html>
+<script defer src="./preferences.js"></script>
+</head><body>
+<aside>
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13V6h7m8 0h7v7m0 6v7h-7m-8 0H5v-7M12 20l8-8"/></svg>Slay the Paste</div>
+  <nav aria-label="设置分类">
+    <button data-page="general"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 10h.1M10 10h.1M14 10h.1M18 10h.1M8 15h8"/></svg>常规与快捷键</button>
+    <button data-page="storage"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/></svg>保存与历史</button>
+    <button data-page="api"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M9 9h6m-3 0v7"/></svg>识字与翻译</button>
+    <button data-page="video"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></svg>NVIDIA 录屏</button>
+  </nav>
+  <div class="version">Windows x64 <span>v1.1.0</span></div>
+</aside>
+<main>
+<section id="general" hidden>
+ <h1>常规与快捷键</h1>
+ <h2>启动</h2>
+ <label class="row"><span><b>登录 Windows 时启动</b><small>在系统托盘待命，不弹出主窗口。</small></span><input type="checkbox" id="login" role="switch"></label>
+ <h2>全局快捷键</h2>
+ <div class="row"><span><b>截图并复制</b><small id="copyState">确认后复制到剪贴板。</small></span><button id="copyKey" class="keys" aria-label="修改截图并复制快捷键"></button></div>
+ <div class="row"><span><b>截图并保存</b><small id="saveState">同时复制并保存为 PNG。</small></span><button id="saveKey" class="keys" aria-label="修改截图并保存快捷键"></button></div>
+ <p>点击右侧快捷键，再按下新的组合键。按 Esc 取消。</p>
+</section>
+<section id="storage" hidden>
+ <h1>保存与历史</h1>
+ <h2>截图保存位置</h2>
+ <div class="folder"><span id="path" dir="auto"></span><button id="folder">更改…</button></div>
+ <div class="inline"><button id="openFolder" class="link">打开文件夹</button><button id="resetFolder" class="link">恢复默认</button></div>
+ <h2>本机历史</h2>
+ <label class="row"><span><b>保留最近 100 张截图</b><small>仅记录复制成功的成图。关闭后仍可回看已有记录。</small></span><input type="checkbox" id="history" role="switch"></label>
+ <div class="row"><span><b id="count">已保存 0 张</b><small>截图时按逗号和句号翻看。</small></span><button id="clearHistory" class="danger">清空历史</button></div>
+</section>
+<section id="api" hidden>
+ <h1>识字与翻译</h1>
+ <div class="row"><span><b>DeepSeek Flash</b><small>截图完成后，在选区旁显示识别或翻译结果。</small></span><span class="badge" id="state"></span></div>
+ <h2><label for="key">DeepSeek API 密钥</label></h2>
+ <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 API 密钥" maxlength="512">
+ <p id="note" role="status"></p>
+ <footer><button id="clear" hidden class="danger">清除密钥</button><button id="cancel">关闭</button><button id="save" class="primary" disabled>保存密钥</button></footer>
+ <p class="tip">仅在点击识字或翻译时发送选区图片。API 费用由你的账户承担，普通截图无需密钥。</p>
+</section>
+<section id="video" hidden>
+ <h1>NVIDIA 录屏</h1>
+ <label class="row"><span><b>在截图工具栏显示录屏</b><small>使用 NVIDIA App 的全屏录制与即时重放。</small></span><input type="checkbox" id="recording" role="switch"></label>
+ <div class="row"><span><b id="nvStatus">正在读取设置…</b><small id="nvHelp"></small></span><button id="refresh">刷新</button></div>
+ <h2>NVIDIA 默认快捷键</h2>
+ <div class="line">开始或停止全屏录制<kbd>Alt + F9</kbd></div>
+ <div class="line">开启或关闭即时重放<kbd>Alt + Shift + F10</kbd></div>
+ <div class="line">保存回录<kbd>Alt + F10</kbd></div>
+ <p>按 Alt + Z 打开 NVIDIA 浮窗，调整录制目录和音频。请将即时重放时长设为 30 秒。</p>
+</section>
+<div id="feedback" role="status" hidden></div>
+</main></body></html>

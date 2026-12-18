@@ -18,7 +18,7 @@ const blank=path.join(work,"empty.json");
 fs.writeFileSync(blank,"{}");
 run("prepare.cjs",assets,blank,work);
 copy(path.join(main,"main.js"),path.join(work,"main.js"));
-const extras=["videoEditor-DpB5Rcbm.js","longControl-Ce-4Y7qb.js"];
+const extras=["longControl-Ce-4Y7qb.js"];
 for(const f of extras)copy(path.join(assets,f),path.join(work,f));
 for(const name of ["selection","quick","wake","ui","levels","history"])run(name+"-build.cjs",work,work);
 run("native/integrate.cjs",work,work,assets);
@@ -28,11 +28,8 @@ copy(path.join(local,"mono/generated"),tray);
 copy(path.join(local,"mono/svg"),path.join(tray,"svg"));
 run("mono/build.cjs",work,work);
 run("mono/shapes.cjs",work,work);
-copy(path.join(tray,"index.cjs"),path.join(work,"tray.cjs"));
-run("recording/build.cjs",work,work);
-copy(path.join(work,"tray.cjs"),path.join(tray,"index.cjs"));
-for(const file of ["main.js","mono-tray","rec-kit","snip-bridge.cjs","snip-vision.cjs","snip-viewer.html",
-                    "snap-long.cjs","snap-guide.cjs","snap-record.cjs","snap-record-bar.cjs"]){
+for(const file of ["main.js","mono-tray","snip-bridge.cjs","snip-vision.cjs","snip-viewer.html",
+                    "snap-long.cjs","snap-guide.cjs"]){
  copy(path.join(work,file),path.join(main,file));
 }
 for(const file of [clip,screen,...extras])copy(path.join(work,file),path.join(assets,file));
@@ -59,11 +56,7 @@ replace('key: "Alt+V"','key: ""');
 replace('    copy: "",\n    save: "",\n    screens: "",','    copy: "Alt+S",\n    save: "Alt+C",\n    screens: "",');
 for(const key of ["图像识别","识别窗口","检查更新"])replace(key+": true",key+": false");
 for(const key of ["快速保存","保存并复制"])replace(key+": false",key+": true");
-copy(path.join(local,"key"),path.join(main,"key"));
-replace('require("./snip-vision.cjs").install(electron,()=>clipWindow);',
- 'const stpKey=require("./key/index.cjs").install(electron);\nrequire("./snip-vision.cjs").install(electron,()=>clipWindow,{getKey:stpKey.read,configure:stpKey.open});');
-replace('require("./mono-tray/index.cjs")(electron,store,sendCaptureEvent,createSettingWindow)',
- 'require("./mono-tray/index.cjs")(electron,store,sendCaptureEvent,createSettingWindow,()=>stpKey.open())');
+code=require("./desktop.cjs")({code,root,local,main,assets,clip,work,copy});
 fs.writeFileSync(path.join(main,"main.js"),code);
 for(const file of [path.join(main,"main.js"),path.join(assets,clip),path.join(assets,screen)]){
  execFileSync(process.execPath,["--check",file],{stdio:"inherit"});

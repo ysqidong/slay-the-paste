@@ -6,16 +6,16 @@ RequestExecutionLevel user
 !define APP "Slay the Paste"
 !define BIN "slay the paste.exe"
 !define REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\SlayThePaste"
-Name "${APP} 1.0.0"
+Name "${APP} 1.1.0"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Programs\Slay the Paste"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
-VIProductVersion "1.0.0.0"
-VIAddVersionKey "FileVersion" "1.0.0"
-VIAddVersionKey "ProductVersion" "1.0.0"
+VIProductVersion "1.1.0.0"
+VIAddVersionKey "FileVersion" "1.1.0"
+VIAddVersionKey "ProductVersion" "1.1.0"
 VIAddVersionKey "ProductName" "${APP}"
 VIAddVersionKey "FileDescription" "Slay the Paste Setup (x64)"
 VIAddVersionKey "LegalCopyright" "Slay the Paste contributors, eSearch contributors · GPL v3"
@@ -56,6 +56,9 @@ Section
   Abort
  extract:
   File /r /x "lint.log" "${INPUT}\*.*"
+  ReadRegStr $0 HKCU "${REG}" "InstallLocation"
+  StrCmp $0 "$INSTDIR" 0 +2
+  Call RemoveLegacyComponents
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   ${GetParameters} $0
   ClearErrors
@@ -65,7 +68,7 @@ Section
   CreateShortcut "$SMPROGRAMS\Slay the Paste (x64).lnk" "$INSTDIR\${BIN}" "" "$INSTDIR\${BIN}" 0
   CreateShortcut "$DESKTOP\Slay the Paste (x64).lnk" "$INSTDIR\${BIN}" "" "$INSTDIR\${BIN}" 0
   WriteRegStr HKCU "${REG}" "DisplayName" "${APP}"
-  WriteRegStr HKCU "${REG}" "DisplayVersion" "1.0.0"
+  WriteRegStr HKCU "${REG}" "DisplayVersion" "1.1.0"
   WriteRegStr HKCU "${REG}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${REG}" "DisplayIcon" "$INSTDIR\${BIN}"
   WriteRegStr HKCU "${REG}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -95,3 +98,7 @@ Section "Uninstall"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 SectionEnd
+
+Function RemoveLegacyComponents
+  !include "${UPGRADE}"
+FunctionEnd

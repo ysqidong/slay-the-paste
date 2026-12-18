@@ -5,8 +5,8 @@ function load(file,checksum){
  const t=fs.readFileSync(path.join(prev,file),"utf8");
  assert.equal(crypto.createHash("sha256").update(t).digest("hex").toUpperCase(),checksum);return t;
 }
-let s=load(clip,"E0CCC2CAFA9DD1A205936444539967BF0D98F3722A8075765F4FE362C1A62BDA");
-let m=load(main,"970CB2499314F4DA43C2118086CA77077E9C4331FB1939679DAAE31C0F13EEFE");
+let s=load(clip,"AE615D62415ADF8907B58A6960892D87B918F13A530CCB4AEF46B92367DF9ACC");
+let m=load(main,"5B60BB1D56E7C4EBDC523BCBCDBD0037D229AAE9A8568647645BB7F2610B56F8");
 function once(code,from,to){assert.equal(code.split(from).length,2,from);return code.replace(from,()=>to);}
 function patch(a,b){s=once(s,a,b);}
 const left=s.indexOf("// Local capture controls. Image contours"),right=s.indexOf("function showSnipTarget(step=0)",left);

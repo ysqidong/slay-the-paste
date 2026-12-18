@@ -7,7 +7,6 @@ let m=fs.readFileSync(main,"utf8"),c=fs.readFileSync(clip,"utf8");
 function check(s,old,a){assert.equal(s.split(old).length,2,old);return s.replace(old,()=>a);}
 m=check(m,'let lastImage;',String.raw`
 electron.ipcMain.handle("rec:nv",()=>({ready:true,seconds:30,active:false}));
-electron.ipcMain.handle("rec:windows",()=>[{name:"虚拟窗口",token:"fixture-token"}]);
 electron.ipcMain.handle("rec:start",(ev,d)=>{
  report("mock action "+JSON.stringify(d));return {error:"mock "+d.action};
 });
@@ -29,17 +28,10 @@ c=check(c,'      const group=document.querySelector("#es-dock [data-act=shapes]"
       const bb=pop.getBoundingClientRect();
       assert.ok(bb.x>=0&&bb.y>=0&&bb.right<=innerWidth&&bb.bottom<=innerHeight);
       assert.equal(rr("#replay").textContent,"开启回录");
-      assert.equal(rr("#mic").getAttribute("aria-pressed"),"false");
-      assert.equal(rr("#system").getAttribute("aria-pressed"),"true");
-      assert.equal(rr("[data-mode=area]").getAttribute("aria-pressed"),"true");
-      renderSend("record_preview",[[bb.x,bb.y,bb.width,bb.height]]);await waitRec();
-      rr("#mic").click();rr("#system").click();
-      rr("#start").click();await waitRec();assert.equal(rr("#msg").textContent,"mock area");
-      rr("[data-mode=window]").click();await waitRec();
-      rr("main button").click();await waitRec();assert.equal(rr("#msg").textContent,"mock window");
-      rr("[data-mode=full]").click();rr("#start").click();await waitRec();assert.equal(rr("#msg").textContent,"mock full");
+      assert.ok(!rr("#mic")&&!rr("#system")&&!rr("[data-mode=area]")&&!rr("[data-mode=window]"));
+      rr("#start").click();await waitRec();assert.equal(rr("#msg").textContent,"mock full");
       rr("#replay").click();await waitRec();assert.equal(rr("#msg").textContent,"mock enable");
       rr("#close").click();assert.ok(!document.querySelector("#es-record-picker"));
-      renderSend("test_report",["PASS record menu, size, audio, simulated four-mode dispatch"]);
+      renderSend("test_report",["PASS record menu, NVIDIA only, full-screen and replay dispatch"]);
       const group=document.querySelector("#es-dock [data-act=shapes]");`);
 fs.writeFileSync(main,m);fs.writeFileSync(clip,c);

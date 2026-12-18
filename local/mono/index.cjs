@@ -52,7 +52,7 @@ module.exports=function createTray(e,store,capture,settings,openKey){
       ...(openKey?[{...command("settings","DeepSeek API 密钥…",()=>openKey()),id:"api-key"}]:[]),
       command("settings","设置",()=>settings()),
       {type:"separator"},
-      command("restart","重启",()=>{app.relaunch();app.exit(0);}),
+      command("restart","重启",()=>{app.relaunch();app.quit();}),
       command("quit","退出",()=>app.quit())
     ]);
     if(last)tray.setImage(trayIcon(fg));

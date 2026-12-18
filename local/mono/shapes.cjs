@@ -3,7 +3,7 @@ const path=require("node:path"),fs=require("node:fs"),assert=require("node:asser
 const [src,dest]=process.argv.slice(2);
 const file="clip-BQWEK11O.js";
 let s=fs.readFileSync(path.join(src,file),"utf8");
-assert.equal(crypto.createHash("sha256").update(s).digest("hex").toUpperCase(),"35831738DB04362CBFD0AD604AB9AAE06B0536C5C40D29E11178C6C1A6D623D8");
+assert.equal(crypto.createHash("sha256").update(s).digest("hex").toUpperCase(),"6AF2EA027127514613112C2DB9F5208EEB0EA90A28A58F89AEA7CAA6255EB8B6");
 function change(a,b){
  assert.equal(s.split(a).length,2,a);s=s.replace(a,()=>b);
 }

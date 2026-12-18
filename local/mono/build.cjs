@@ -2,7 +2,7 @@
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),crypto=require("node:crypto");
 const [src,dest]=process.argv.slice(2);
 const original=fs.readFileSync(path.join(src,"main.js"),"utf8");
-assert.equal(crypto.createHash("sha256").update(original).digest("hex").toUpperCase(),"754FBC094B2A107C1B10F0FA3A3579D27D1141D3B4A024C9CDBD9FEFDE923291");
+assert.equal(crypto.createHash("sha256").update(original).digest("hex").toUpperCase(),"F21ABFA9296FC3EE577FA3A62C11B3D2A2D932242F4E60E2847C5220A428BA71");
 let s=original;
 function change(a,b){
  assert.equal(s.split(a).length,2,a);
