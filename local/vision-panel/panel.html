@@ -1,0 +1,55 @@
+<style>
+:host{color-scheme:light}
+*{box-sizing:border-box}
+article{font:13px/1.4 "Segoe UI","Microsoft YaHei UI",sans-serif;display:flex;flex-flow:column;height:100%;background:#f8f9fb;color:#213044;border-radius:9px;box-shadow:0 0 0 1px #0a152633,0 5px 18px #0b142432,0 15px 42px #09102620;overflow:hidden;user-select:none}
+header,footer,nav,button,.status,.tools{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{background:#24272c;color:#fff;padding:0 7px 0 13px;min-height:37px;cursor:move;touch-action:none}
+header strong{font-weight:550;display:flex;align-items:center;gap:8px;pointer-events:none}
+header small{font:12px "Segoe UI",sans-serif;color:#b6c0d0}
+header svg{width:16px;height:16px}
+header strong svg{color:#7eb1ff}
+button{font:inherit;justify-content:center;background:none;cursor:pointer;gap:6px;border-radius:5px;border:0;color:inherit;padding:5px 8px}
+button:focus-visible{outline:2px solid #4097ff;outline-offset:-2px}
+button:disabled{cursor:default;opacity:.5}
+.tools button{padding:6px}
+.tools button:hover{background:#ffffff1f}
+.tools #dismiss:hover{background:#ce4550}
+article.folded #fold svg{transform:rotate(180deg)}
+article.folded>:not(header){display:none}
+nav{gap:2px;margin:10px 12px 0;background:#e7ecf3;padding:3px;border-radius:7px}
+nav button{color:#465873;flex:1;white-space:nowrap}
+nav button:not(:disabled):hover{background:#ffffff80}
+button[aria-pressed=true]{color:#0756cb;background:#fff;box-shadow:0 1px 3px #1e315020;font-weight:600}
+textarea{font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;display:block;flex:1;min-height:0;border:1px solid #dce2eb;outline:0;margin:10px 12px 0;background:white;padding:10px 12px;border-radius:7px;resize:none;user-select:text;tab-size:4;color:#152335;overscroll-behavior:contain;cursor:text}
+textarea::selection{background:#bcd5ff}
+textarea:focus{border-color:#80acf2}
+#info{padding:6px 12px 0;color:#a13d1b;font-size:12px}
+[hidden]{display:none!important}
+footer{gap:6px;padding:9px 12px 11px}
+.status{font-size:12px;color:#526580;gap:6px}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#359875}
+.busy .status:before{background:#147df4}
+.failed .status:before{background:#d38840}
+#action:hover{background:#e6eaf2}
+#copy{background:#126ce0;color:white;min-width:83px;padding:6px 10px}
+#copy:not(:disabled):hover{background:#0d5fc8}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+</style>
+<article aria-label="选区文字结果">
+<header title="拖动面板 · 双击收起或展开">
+<strong><svg viewBox="0 0 24 24"><path d="M3 8V4h5M16 4h5v4m0 8v4h-5M8 20H3v-4M8 16l4-9 4 9m-6.6-3H15"/></svg><span id="title">文字识别</span><small>DeepSeek</small></strong>
+<div class="tools">
+<button id="fold" title="收起面板" aria-label="收起面板"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+<button id="dismiss" title="关闭面板，保留选区" aria-label="关闭面板"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+</div>
+</header>
+<nav aria-label="处理本次选区" title="切换时使用本次选区的图片。改图后可点截图工具栏重新识别。">
+<button data-mode="ocr">文字识别</button><button data-mode="zh">译成中文</button><button data-mode="en">译成英文</button>
+</nav>
+<textarea aria-label="处理结果" readonly spellcheck="false"></textarea>
+<div id="info" hidden></div>
+<footer><span class="status" role="status" id="progress"></span>
+<div class="tools"><button id="action">停止</button><button id="copy" disabled><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span>复制文字</span></button></div>
+</footer>
+</article>

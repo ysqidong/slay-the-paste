@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-INSERT_HASH'; base-uri 'none'; form-action 'none'">
+<title>eSearch · DeepSeek</title>
+<style>
+*{box-sizing:border-box}
+:root{font:13px "Segoe UI","Microsoft YaHei UI",sans-serif;color:#18283e;background:#f7f9fc;user-select:none}
+body{margin:0;padding:16px 17px;display:grid;height:100vh;gap:13px;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,nav,button,.badge,.status{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:8px}
+nav{padding:3px;gap:2px;background:#e7ecf3;border-radius:9px}
+.badge{gap:5px;color:#51647d;font-size:12px;font-weight:600}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.badge svg{color:#2069e9}
+button{border:0;padding:7px 12px;background:transparent;color:#465873;cursor:pointer;font:inherit;gap:6px;border-radius:6px}
+button:hover{color:#165fcd;background:#ffffff97}
+button[aria-pressed=true]{background:#fff;color:#0a5ed3;box-shadow:0 1px 4px #192b4b1c;font-weight:600}
+button:disabled{opacity:.56;cursor:default}
+button:focus-visible{outline:2px solid #2a75e0;outline-offset:1px}
+main{position:relative;display:flex;flex-direction:column;min-height:0;background:white;border:1px solid #dbe3ee;border-radius:10px;overflow:hidden}
+textarea{flex:1;min-height:0;padding:15px 16px;border:0;outline:0;resize:none;user-select:text;font:15px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#19283f;background:transparent;tab-size:4}
+textarea::selection{background:#b6d6ff}
+textarea::placeholder{color:#788ba6}
+#info{color:#a54026;background:#fff5e9;padding:9px 14px;font-size:12px}
+[hidden]{display:none!important}
+#copy{background:#126ddc;color:white;padding:8px 16px;min-width:86px;justify-content:center}
+#copy:hover{background:#0e5bb9}
+#side{display:flex;gap:6px}
+.status{color:#61758e;gap:7px;font-size:12px}
+#dot{height:7px;width:7px;border-radius:50%;background:#50a079}
+.busy #dot{background:#2273ef;animation:pulse 1.2s ease-in-out infinite}
+.failed #dot{background:#d38840}
+@keyframes pulse{50%{opacity:.38}}
+@media(max-width:440px){body{padding:12px}nav button{padding:7px 9px}.badge svg{display:none}}
+</style>
+</head>
+<body class="busy">
+<header>
+<nav aria-label="处理方式"><button data-mode="ocr">文字识别</button><button data-mode="zh">译成中文</button><button data-mode="en">译成英文</button></nav>
+<span class="badge" title="仅将本次选区成图发送至 DeepSeek"><svg viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1-.3-10 7 7 0 0 1 13.2 2A4 4 0 0 1 18 18H6Z"/><path d="m9 12 3-3 3 3m-3-3v7"/></svg>DeepSeek</span>
+</header>
+<main>
+<textarea aria-label="处理结果" spellcheck="false" readonly placeholder="正在处理选区…"></textarea>
+<div id="info" hidden></div>
+</main>
+<footer>
+<div class="status" role="status"><i id="dot"></i><span id="progress">正在连接</span></div>
+<div id="side"><button id="action">停止</button><button id="copy" disabled><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span>复制</span></button></div>
+</footer>
+<script>
+const $=s=>document.querySelector(s);
+const text=$("textarea"),copy=$("#copy"),action=$("#action"),info=$("#info"),progress=$("#progress");
+let feedback;
+const act=a=>window.vision.act(a).catch(()=>false);
+for(const b of document.querySelectorAll("nav button"))b.onclick=()=>act(b.dataset.mode);
+copy.onclick=async()=>{
+  const ok=await act("copy");
+  $("#copy span").textContent=ok?"已复制":"复制失败";
+  clearTimeout(feedback);feedback=setTimeout(()=>$("#copy span").textContent="复制",1600);
+};
+action.onclick=()=>act(action.dataset.command||"cancel");
+window.vision.listen(({mode,phase,text:result,error})=>{
+ const busy=phase==="waiting"||phase==="streaming";
+ document.body.className=busy?"busy":phase==="ready"?"":"failed";
+ for(const b of document.querySelectorAll("nav button")){
+   b.setAttribute("aria-pressed",b.dataset.mode===mode?"true":"false");
+   b.disabled=busy&&b.dataset.mode!==mode;
+ }
+ if(text.value!==result)text.value=result;
+ text.placeholder=busy?(mode==="ocr"?"正在提取文字…":"正在翻译选区…"):"";
+ info.textContent=error;info.hidden=!error;
+ progress.textContent=({waiting:"正在连接",streaming:"正在接收",ready:result.length+" 字符",cancelled:"已停止",error:"未完成"})[phase];
+ action.hidden=phase==="ready";action.textContent=busy?"停止":"重试";
+ action.dataset.command=busy?"cancel":"retry";
+ copy.disabled=!result;
+ if(phase==="waiting")$("#copy span").textContent="复制";
+});
+</script>
+</body></html>

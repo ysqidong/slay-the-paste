@@ -1,0 +1,74 @@
+# slay the paste
+
+一款面向 Windows x64 的截图、标注与录屏工具，基于 [eSearch 15.8.0](https://github.com/xushengfeng/eSearch/tree/15.8.0) 定制。截图时可以用 Shift 选中窗口、控件或卡片，松开后继续标注。识字和翻译结果显示在选区旁边。
+
+## 日常操作
+
+| 操作 | 效果 |
+| --- | --- |
+| Alt + S | 打开截图，确认后复制 |
+| Alt + C | 打开截图，确认后复制并保存 PNG 到系统图片目录 |
+| 单击 / 拖动 | 选中当前屏幕工作区并避开任务栏，或手动框选 |
+| 按住 Shift + 左键 | 选中指针下的候选区域，滚轮向上扩大到父级，向下回到子级 |
+| 方向键 | 选区确定后微调位置 |
+| Enter / 右键 / Esc | 确认截图 / 取消 / 取消 |
+| 逗号、句号 | 在截图界面回看已复制的截图 |
+
+工具栏包含图形、文字、打码、识字、翻译、长截图和录屏。长截图先选滚动区域，再点击框内的滚动起点。区域和窗口录制使用 FFmpeg。全屏和即时重放调用 NVIDIA App，回录时长由 NVIDIA 设置决定。详见[录屏说明](local/recording/README.md)。
+
+## 数据与隐私
+
+- 公开版默认使用 `%APPDATA%\slay the paste`，首次启动会创建自己的配置。已安装的 eSearch 配置和历史不会自动迁移。
+- Alt + S 不另存普通 PNG。两种模式复制成功的成图都会进入本机加密历史，合计最多 100 张。历史可以单张删除或清空。清空历史不会删除单独保存的图片。
+- 识字和翻译是可选的联网功能。点击时会将选区图片发给 DeepSeek。请先检查选区内是否有敏感信息。模型需要支持图像输入，服务可用性与费用取决于账号和接口。
+- 如需启用，在 Windows 的「编辑账户的环境变量」中添加用户变量 `DEEPSEEK_API_KEY`，再退出并重新启动程序。密钥由使用者自行提供，请勿提交到仓库或发到 Issue 中。普通截图无需密钥。
+- 区域和窗口录屏默认采集系统声音，麦克风默认关闭。详见 [Shift 的处理范围](local/bars/README.md)。
+
+## 从源码构建
+
+仓库提供源码和针对固定版本的补丁。构建脚本从上游 Windows 包取得 Electron 和已打包的依赖，校验后逐步应用补丁，再编译本项目的原生模块。仅在 `source/` 运行上游构建命令会缺少定制功能。
+
+准备 Windows x64、PowerShell 7.2 或更高版本、Node.js 22 或 24 和 .NET Framework 4.x 的 64 位 C# 编译器。还需要以下文件。
+
+| 参数 | 内容 |
+| --- | --- |
+| Zip | [eSearch-15.8.0-win32-x64.zip](https://github.com/xushengfeng/eSearch/releases/download/15.8.0/eSearch-15.8.0-win32-x64.zip)，脚本会验证 SHA-256 |
+| LLVM | 包含 `clang.exe`、`ld.lld.exe`、`llvm-dlltool.exe` 和 `llvm-readobj.exe` 的目录 |
+| NodeInclude | Node.js 头文件目录，包含 `node_api.h` |
+| WinLib | LLVM-MinGW x64 的导入库目录，含 `libkernel32.a`、`libuser32.a`、`libgdi32.a` |
+| FFmpeg | Windows x64 的 `ffmpeg.exe`，需要支持 `gfxcapture`、`hwnd`、`hmonitor`、`dup_frames` 和 H.264 编码 |
+
+在仓库根目录执行下列命令，按实际位置替换工具路径。
+
+```powershell
+$tools = @{
+    Zip         = "$HOME\Downloads\eSearch-15.8.0-win32-x64.zip"
+    LLVM        = "D:\tools\llvm\bin"
+    NodeInclude = "D:\tools\node\include\node"
+    WinLib      = "D:\tools\llvm-mingw\x86_64-w64-mingw32\lib"
+    FFmpeg      = "D:\tools\ffmpeg\bin\ffmpeg.exe"
+}
+.\build.ps1 @tools
+& ".\build\win-x64\slay the paste.exe"
+```
+
+重新构建时通过 `-OutDir` 指定新的空路径。启动时请保留整个 `win-x64` 文件夹。若需要和本机其他截图软件同时使用，请先检查快捷键冲突。
+
+## 测试与源码
+
+以下测试无需联网或使用真实 API 密钥。
+
+```powershell
+node local/bars/guard.test.cjs
+node local/bars/shapes.test.cjs
+node local/deepseek/api-test.cjs
+node local/recording/contract.test.cjs
+```
+
+- [source](source) 包含上游源码和应用标识改动。上游基线为 [f9d8392](https://github.com/xushengfeng/eSearch/commit/f9d83921cec86229dd8de9c0b0e2cd28cd758867)。
+- [local](local) 包含截图、选区、标注、历史、DeepSeek、托盘、长截图和录屏的实现、补丁与测试。离屏测试会改写测试副本，切勿指向正在使用的程序。
+- [scripts/assemble.cjs](scripts/assemble.cjs) 定义补丁顺序和公开版首次启动的默认配置。
+
+## 许可证
+
+本项目基于 xushengfeng 和其他贡献者开发的 eSearch，沿用 [GNU GPL v3](LICENSE)。2026 年 12 月的定制改动涵盖应用标识、截图交互、历史记录、识字翻译、长截图和录屏。保留上游的[许可证](source/LICENSE)与[项目说明](source/README.md)。FFmpeg 和 NVIDIA App 由使用者另行提供。

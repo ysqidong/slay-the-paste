@@ -1,0 +1,20 @@
+#es-recall {
+  position:fixed;inset:0;z-index:2147483646;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  justify-items:center;align-items:center;padding:18px 20px 24px;gap:16px;
+  font:13px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif;
+  background:#1e2126;color:#edf2f9;cursor:default;user-select:none;
+}
+#es-recall [hidden]{display:none!important}
+#es-recall .info{font-variant-numeric:tabular-nums;color:#d0d6e1;letter-spacing:.25px}
+#es-recall canvas{position:static;box-shadow:0 1px 4px #0005,0 8px 28px #0003;cursor:pointer;display:block;background:white}
+#es-recall .tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;padding:5px;
+  color:#2a3850;background:#fafcff;border:1px solid #87b5e5;border-radius:8px;box-shadow:0 4px 18px #0003}
+#es-recall button{all:unset;font:inherit;line-height:30px;box-sizing:border-box;padding:0 10px;cursor:pointer;border-radius:4px}
+#es-recall button:hover{background:#e0edfc;color:#056bcb}
+#es-recall button[data-action=confirm]{color:#fff;background:#126fd7}
+#es-recall button[data-action=confirm]:hover{background:#0955ac}
+#es-recall button[data-action=yes]{color:white;background:#c73f43}
+#es-recall button:is([data-action=remove],[data-action=clear]):hover{background:#ffeded;color:#af282d}
+#es-recall button:disabled{opacity:.45;pointer-events:none}
+#es-recall .status{padding:0 10px;color:#4c5c70;font-variant-numeric:tabular-nums}
+#es-recall .divider{width:1px;height:16px;background:#d5dce6;margin:0 4px}
